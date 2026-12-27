@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Город ИИ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" media="print" onload="this.media=\'all\'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--ink:#16224a;--mut:#5a6786;--pap:#f7f9ff;--card:#fff;--line:#dfe5f5;--blue:#1f63ff;--gold:#ffb400;--coral:#ff4f5e;--ok:#0fa86b;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--tab:68px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -213,6 +213,9 @@ button:hover{filter:brightness(1.05)}.mk:hover{filter:brightness(1.12)}
 @supports not (color:color-mix(in srgb,red,blue)){.em{background:var(--a)}.hero,.pg .art{background:#eaf0ff}.li2>.ic,.li2>.sq{background:#e6ecfb}#mini,.wkh{background:var(--c)}.sg button{background:var(--k);opacity:.55}.sg .lt{opacity:1}.tag{color:var(--mut)}}
 @supports not (height:1dvh){.mg{width:min(100%,calc(100vh - 240px))}.bg12{width:min(100%,calc((100vh - 230px)*.72),380px)}}
 
+
+/* В приложении ВКонтакте справа сверху его кнопки «меню» и «закрыть»: опускаем под них панель игры */
+html.vkm{--st:calc(env(safe-area-inset-top,0px) + 46px)}
 </style>
 </head>
 <body>
@@ -244,7 +247,7 @@ button:hover{filter:brightness(1.05)}.mk:hover{filter:brightness(1.12)}
 <script>
 /* Площадка: облачное сохранение, таблица недели, реклама и покупки. Игра не знает, где запущена: во ВКонтакте или на обычном сайте */
 const Platform = (() => {
-  const P = { name: 'web', ads: false, shop: null, cloud: null, board: null, onPause: () => { }, onResume: () => { } };
+  const P = { name: 'web', ads: false, shop: null, cloud: null, board: null, onPause: () => { }, onHide: () => { }, onResume: () => { } };
   /* Причин для паузы бывает несколько сразу: реклама, покупка, сама площадка. Игра продолжается, когда сняты все */
   const why = new Set(), hold = (k, on) => { const was = why.size; on ? why.add(k) : why.delete(k); if (!was && why.size) P.onPause(); else if (was && !why.size) P.onResume(); };
   let lastFull = Date.now();
@@ -253,29 +256,33 @@ const Platform = (() => {
   const wait = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('timeout')), ms))]);
 
   /* ВКонтакте: параметр vk_app_id площадка сама дописывает в адрес игры */
-  const isV = /[?&]vk_app_id=\d/.test(location.search); P.vk = isV;
+  const isV = /[?&]vk_app_id=\d/.test(location.search); P.vk = isV; if (isV && /[?&]vk_platform=mobile_(android|iphone|ipad)/.test(location.search)) document.documentElement.classList.add('vkm');
   const addJs = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(new Error('load')); }; document.head.append(e); });
   async function vkontakte() {
     P.name = 'vk'; P.lang = 'ru'; let b = self.vkBridge;
-    for (const h of ['https://unpkg.com/', 'https://cdn.jsdelivr.net/npm/']) { if (b) break; try { await wait(addJs(h + '@vkontakte/vk-bridge@2.15.7/dist/browser.min.js'), 7000); b = self.vkBridge; } catch { } }
-    if (!b) return; if (!b.send && b.default) b = b.default;
-    b.subscribe(e => { const t = e.detail && e.detail.type; if (t === 'VKWebAppViewHide') hold('api', 1); else if (t === 'VKWebAppViewRestore') hold('api', 0); });
-    await wait(b.send('VKWebAppInit', {}), 8000);
-    /* Хранилище VK: до 4096 байт в ключе и 1000 вызовов в час. Режем сохранение на части, пишем по очереди в набор a или b,
+    /* Если первый сервер молчит 2,5 секунды, параллельно пробуем второй: площадка ждёт сигнал запуска не дольше 30 секунд */
+    if (!b) { const js = h => addJs(h + '@vkontakte/vk-bridge@2.15.7/dist/browser.min.js').then(() => { if (!self.vkBridge) throw new Error('bridge'); }); try { await wait(new Promise((ok, no) => { let bad = 0, two = 0; const f = () => { second(); if (++bad === 2) no(new Error('load')); }, second = () => { if (!self.vkBridge && !two++) js('https://cdn.jsdelivr.net/npm/').then(ok, f); }; js('https://unpkg.com/').then(ok, f); setTimeout(second, 2500); }), 9000); } catch { } b = self.vkBridge; }
+    if (!b) { const m = 'VKWebAppInit'; try { if (self.AndroidBridge && AndroidBridge[m]) AndroidBridge[m]('{}'); else if (self.webkit && webkit.messageHandlers && webkit.messageHandlers[m]) webkit.messageHandlers[m].postMessage({}); else if (parent !== self) parent.postMessage({ handler: m, params: {}, type: 'vk-connect' }, '*'); } catch { } return; }
+    if (!b.send && b.default) b = b.default;
+    b.subscribe(e => { const t = e.detail && e.detail.type; if (t === 'VKWebAppViewHide') { hold('api', 1); P.onHide(); } else if (t === 'VKWebAppViewRestore') hold('api', 0); });
+    try { await wait(b.send('VKWebAppInit', {}), 8000); } catch { }
+    /* Хранилище VK: короткие значения (для строк с кавычками предел около 2200 знаков) и 1000 вызовов в час. Режем сохранение на части, пишем по очереди в набор a или b,
        и только потом переключаем указатель: обрыв посередине не портит прошлое сохранение */
-    const CH = 3900, get = async keys => { const o = {}; for (const k of (await wait(b.send('VKWebAppStorageGet', { keys }), 9000)).keys) o[k.key] = k.value; return o; }, put = (key, value) => wait(b.send('VKWebAppStorageSet', { key, value }), 9000);
-    let slot = 'b', lastW = 0, calls = [];
+    const CH = 2000, get = async keys => { const o = {}; for (const k of (await wait(b.send('VKWebAppStorageGet', { keys }), 9000)).keys) o[k.key] = k.value; return o; }, put = (key, value) => wait(b.send('VKWebAppStorageSet', { key, value }), 9000);
+    let slot = 'b', ptr = '', lastW = 0, calls = [];
     const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
     P.cloud = {
-      get: async () => { const m = (await get(['save_m'])).save_m; if (!m) return null; const [sl, n, h] = m.split('.'); slot = sl; const ks = Array.from({ length: +n }, (_, i) => 'save_' + sl + i), o = await get(ks), s = ks.map(k => o[k] || '').join(''); if (sum(s) !== h) throw new Error('broken'); return s; },
+      get: async () => { const o0 = await get(['save_m', 'save_p']); // сначала свежая копия, если она повреждена, то предыдущая
+        for (const m of [o0.save_m, o0.save_p]) { if (!m) continue; const [sl, n, h] = m.split('.'), ks = Array.from({ length: +n }, (_, i) => 'save_' + sl + i), o = await get(ks), s = ks.map(k => o[k] || '').join(''); if (sum(s) === h) { slot = sl; ptr = m; return s; } } return null; },
       set: async (json, flush) => {
         const now = Date.now(); calls = calls.filter(t => now - t < 36e5); const s = json.replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), n = Math.ceil(s.length / CH);
-        if (now - lastW < (flush ? 5e3 : 6e4) || calls.length + n + 1 > 900) throw new Error('later'); // игра повторит попытку сама
-        lastW = now; for (let i = 0; i <= n; i++) calls.push(now); const to = slot === 'a' ? 'b' : 'a';
-        await Promise.all(Array.from({ length: n }, (_, i) => put('save_' + to + i, s.slice(i * CH, i * CH + CH)))); await put('save_m', to + '.' + n + '.' + sum(s)); slot = to;
+        if (now - lastW < (flush ? 5e3 : 6e4) || calls.length + n + 2 > 900) throw new Error('later'); // игра повторит попытку сама
+        lastW = now; for (let i = 0; i <= n + 1; i++) calls.push(now); const to = slot === 'a' ? 'b' : 'a';
+        await Promise.all(Array.from({ length: n }, (_, i) => put('save_' + to + i, s.slice(i * CH, i * CH + CH)))); if (ptr) await put('save_p', ptr); const m = to + '.' + n + '.' + sum(s); await put('save_m', m); ptr = m; slot = to;
       }
     };
-    P.ads = true; const show = f => wait(b.send('VKWebAppShowNativeAds', { ad_format: f }), 12e4).then(d => !!(d && d.result), () => false);
+    P.ads = true; const load = f => { b.send('VKWebAppCheckNativeAds', { ad_format: f }).catch(() => { }); }; load('reward'); setTimeout(() => load('interstitial'), 5000); setInterval(() => { if (!document.hidden && !why.size) load('reward'); }, 9e4); // ролики готовятся заранее
+    const show = f => wait(b.send('VKWebAppShowNativeAds', { ad_format: f }), 12e4).then(d => !!(d && d.result), () => false);
     P.rewarded = async () => { hold('ad', 1); const ok = await show('reward'); hold('ad', 0); lastFull = Math.max(lastFull, Date.now() - 18e4); return ok; };
     P.fullscreen = async () => { if (Date.now() - lastFull < 24e4) return; lastFull = Date.now(); hold('ad', 1); await show('interstitial'); hold('ad', 0); };
   }
@@ -2266,7 +2273,7 @@ const Story = (() => {
   /* Телефон забрал видеопамять (бывает после сворачивания): перезапускаемся сами, но не чаще раза в минуту */
   function revive() { const go = () => { let l = 0; try { l = +sessionStorage.getItem('ai-city-rv') || 0; if (Date.now() - l < 6e4) return; sessionStorage.setItem('ai-city-rv', Date.now()); } catch { return; } setTimeout(() => location.reload(), 600); }; if (!document.hidden) go(); else document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); }, { once: true }); }
   async function boot() {
-    let sv = null; try { sv = JSON.parse(localStorage.getItem(KEY)); } catch { } G.load(sv && sv.v ? sv : null); const old = sv && sv.v; if (old && !S().fin && S().tut) awayR = G.away(Date.now() - (sv.t || Date.now())); if (Platform.blocking) { link.pre = 1; await link(); link.pre = 0; await Platform.initShop(grant); } Platform.onPause = () => { City.cam.hold = true; Snd.hold(true); }; Platform.onResume = () => { City.cam.hold = false; Snd.hold(false); }; Snd.set(S().set); let ok = false;
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(KEY)); } catch { } G.load(sv && sv.v ? sv : null); const old = sv && sv.v; if (old && !S().fin && S().tut) awayR = G.away(Date.now() - (sv.t || Date.now())); if (Platform.blocking) { link.pre = 1; await link(); link.pre = 0; await Platform.initShop(grant); } Platform.onHide = () => save(true); Platform.onPause = () => { City.cam.hold = true; Snd.hold(true); }; Platform.onResume = () => { City.cam.hold = false; Snd.hold(false); }; Snd.set(S().set); let ok = false;
     const ft = { a: 0 }; try { ok = City.init($('#cv'), dt => { if (dt === 'lite') { save(); toast('Включил лёгкую графику, чтобы игра шла плавно', '', 'gear'); return; } if (dt === 'lost') { save(true); $('#load').className = ''; revive(); $('#load p').textContent = 'Видеокарта взяла паузу. Обнови страницу, прогресс сохранён'; return; } marks(); ft.a += dt; if (ft.a > .4) { evTick(ft.a); ft.a = 0; Platform.play(!inMenu() && !Story.on && !document.hidden); bg = true; G.tick(); bg = false; timers(); const k = G.readyList().join() + '|' + G.idleList().length + '|' + G.miniFree() + '|' + (S().x2 > G.now()) + '|' + G.coin2() + !G.c2Left() + '|' + G.finReady(); if (k !== ft.k) { ft.k = k; render(); } else badges(); if (!tut && !tab && !inMenu() && !Mini.on && !Story.on && !S().done && !$('#modal').classList.contains('on') && Date.now() - lastScene > 9e4) { if (!S().intro && S().lvl >= 4) { lastScene = Date.now(); return intro(); } const k = raidDue(), m = S().lvl >= 50 && !S().s50; if (k === 0 || (k > 0 && !m)) { lastScene = Date.now(); raid(k); } else if (m) { lastScene = Date.now(); mid50(); } } if (tut) spot(); } }); } catch (e) { console.error(e); }
     if (!ok) { $('#load p').textContent = 'Этому устройству не хватает WebGL 2. Открой игру в свежем Chrome или Safari'; $('#load i').remove(); Platform.ready(); return; }
     City.bind($('#cv'), c => { if (tut && STEPS[st].wait !== 'collect') return; City.select(c); Snd.fx('tap'); if (c.t === 'ai') { if (G.ready(c.id)) return ACT.collect(c.id); ACT.ai(c.id); } else if (c.t === 'cosmo') { if (tab) close(); City.goto(c, .3); toast(`Космодром. До старта ракеты: ${City.nextLaunch()} с`, '', 'spc'); } else if (c.t === 'inf') { seg = 'i'; open('builds'); City.goto(c, .4); } else { City.goto(c, .22); if (tab) close(); } }, e => { if (e !== 'down') tutEv('spin'); });

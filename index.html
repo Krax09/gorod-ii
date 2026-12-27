@@ -23,7 +23,7 @@ svg{display:block;width:100%;height:100%}
 #load i{height:8px;border-radius:9px;background:#ffffff55;margin-top:14px;overflow:hidden}#load i::after{content:"";display:block;height:100%;width:45%;border-radius:9px;background:#fff;animation:sl 1s infinite alternate ease-in-out}@keyframes sl{to{transform:translateX(125%)}}
 
 /* верхняя панель */
-#hud{position:fixed;z-index:20;top:0;left:0;right:0;padding:calc(var(--st) + 8px) 12px 0;display:grid;gap:7px;pointer-events:none;max-width:620px;margin:auto}
+#hud{position:fixed;z-index:20;top:0;left:0;right:0;padding:calc(var(--st) + 5px) 8px 0;display:grid;gap:6px;pointer-events:none;max-width:620px;margin:auto}
 #hud button{pointer-events:auto}
 .row1{display:flex;gap:7px;align-items:center}
 #lvl{display:flex;align-items:center;flex:1 1 90px;height:46px}
@@ -98,14 +98,14 @@ svg{display:block;width:100%;height:100%}
 
 /* обучение */
 #tut{position:fixed;z-index:65;left:12px;right:12px;bottom:calc(var(--tab) + var(--sb) + 14px);max-width:520px;margin:auto;display:none}
-#tut.on{display:block}#tut.up{bottom:auto;top:calc(var(--st) + 104px)}
+#tut.on{display:block}#tut.up{bottom:auto;top:calc(var(--st) + 80px)}
 .tb{background:#fff;border-radius:22px;padding:13px 14px;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;box-shadow:0 5px 0 #0b1a4a55;animation:ti .3s}.tb .rb{height:76px;grid-row:span 2}.tb h3{font:700 14px/1.2 Unbounded,sans-serif;color:var(--coral)}.tb p{font-size:15px;line-height:1.38;min-height:42px}
 .tb .bt{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center}
 #spot{position:fixed;z-index:64;border-radius:20px;border:4px solid var(--gold);box-shadow:0 0 0 200vmax #0b1a4a66;pointer-events:none;display:none;animation:spo 1s infinite alternate ease-in-out}#spot.on{display:block}@keyframes spo{to{border-color:#fff;outline:5px solid #ffb40088}}
 @media(max-width:380px){.cur{font-size:13px;padding-right:7px}.xp{font-size:12px}.row1{gap:5px}}
 @media(max-height:560px){#sheet{height:72%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body.tt #sheet{height:calc(100% - var(--tab) - var(--sb) - var(--st) - 274px);min-height:240px}
+body.tt #sheet{height:calc(100% - var(--tab) - var(--sb) - var(--st) - 250px);min-height:240px}
 
 /* мини-игры */
 #mgb{position:fixed;z-index:15;left:12px;bottom:calc(var(--tab) + var(--sb) + 14px);width:56px;height:56px;border-radius:19px;background:#ff8a1f;color:#fff;padding:12px;box-shadow:inset 0 -4px 0 #0003,0 4px 0 #0003}
@@ -119,7 +119,7 @@ body.tt #sheet{height:calc(100% - var(--tab) - var(--sb) - var(--st) - 274px);mi
 .mr{background:var(--pap);color:var(--ink);border-radius:26px;padding:22px;text-align:center;display:grid;gap:10px;width:min(100%,360px)}.mr h2{font-size:21px}.mr .st{display:flex;justify-content:center;gap:8px}.mr .st span{width:58px;height:58px;color:#d3dcf0}.mr .st .on{color:var(--gold)}.rw2{display:flex;justify-content:center;align-items:center;gap:6px;font:700 17px/1 Unbounded,sans-serif}.rw2 span{width:24px;height:24px}.rw2 span+span,.rw2 span:nth-of-type(2){margin-left:10px;color:var(--gold)}
 
 /* второй ряд, меню, книга, финал */
-#row3{display:grid;grid-template-columns:1fr 42px 42px;gap:7px}body.tt #row3{display:none}#toasts{top:calc(var(--st) + 146px)}body.tt #toasts{top:calc(var(--st) + 104px)}
+#row3{display:grid;grid-template-columns:1fr 42px 42px;gap:7px}body.tt #row3{display:none}#toasts{top:calc(var(--st) + 116px)}body.tt #toasts{top:calc(var(--st) + 80px)}
 #row3 button{height:34px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:14px;position:relative;box-shadow:0 3px 0 #b9c6e6;white-space:nowrap;padding:0 10px}#row3 button:first-child{justify-content:flex-start;color:#a3184e;max-width:230px}#row3 .done{background:var(--gold);color:#3a2500!important;box-shadow:0 3px 0 #b97e00}#row3>button>.ic{width:21px;height:21px}
 .bd{font:700 12px/19px Onest,sans-serif;min-width:19px;height:19px;border-radius:10px;background:var(--coral);color:#fff;text-align:center;padding:0 5px}#row3 .bd{position:absolute;top:-6px;right:-5px;border:2px solid #fff;box-sizing:content-box}
 .mk.con{height:auto;line-height:16px;padding:4px 9px;margin:-46px 0 0 -58px;width:116px;font-size:13px}
@@ -226,6 +226,20 @@ html.vkm{--st:calc(env(safe-area-inset-top,0px) + 46px)}
 .agw{color:#b3203a;font-weight:700;font-size:14px;text-align:center;min-height:20px;margin-bottom:6px}.agf .btn{min-height:52px;font-size:17px}
 .agd{user-select:text;-webkit-user-select:text;font-size:15px;line-height:1.5}.agd h3{font:700 16px/1.3 Onest,sans-serif;margin:18px 0 6px}.agd p{margin:0 0 9px}.agd ul{margin:0 0 9px;padding-left:20px}.agd li{margin-bottom:5px}.agd a{color:#1a55dd;overflow-wrap:anywhere}
 @media(max-height:480px){.agb{max-width:640px}.agb h2{padding-top:12px;font-size:17px}.agb .agf{padding:8px 16px 10px}}
+
+/* тонкая верхняя панель. Рамка нажатия у кнопок больше, чем видно глазом */
+#hud button{position:relative}#hud button::before{content:"";position:absolute;inset:-4px -3px}
+.row1{gap:6px}#lvl{height:32px;background:#fff;border-radius:11px;box-shadow:0 2px 0 #b9c6e6}#lv{width:36px;height:32px;border-radius:11px;font-size:12px;box-shadow:inset 0 -3px 0 #0002}
+.xp{height:32px;margin:0;padding:5px 9px 0 8px;background:none;border-radius:0;font-size:12px;line-height:13px}.xp .bar{height:5px;margin-top:3px}
+.cur{height:32px;border-radius:11px;gap:4px;padding:0 8px 0 5px;font-size:13px;box-shadow:0 2px 0 #b9c6e6}.cur.g{box-shadow:0 2px 0 #dcae3b}.cur [data-ic]{width:21px;height:21px}.cur.x2::after{top:-4px;right:-4px;padding:1px 4px;font-size:10px}
+.rnd{width:34px;height:32px;border-radius:11px;box-shadow:0 2px 0 #b9c6e6}.rnd [data-ic]{width:19px;height:19px}
+#quest{height:26px;border-radius:9px;grid-template-columns:16px 1fr auto;gap:7px;padding:0 9px 2px;overflow:visible}#quest .n{width:16px;height:16px}#quest .tx{font-size:12.5px;line-height:18px}#quest .go{font-size:12px}#quest .bar{left:8px;right:8px;height:2px}
+#row3{gap:9px;grid-template-columns:1fr 38px 38px 38px}#row3 button{height:27px;border-radius:10px;font-size:12.5px;gap:6px;padding:0 9px;box-shadow:0 2px 0 #b9c6e6}#row3 button:first-child{max-width:200px}#row3 .done{box-shadow:0 2px 0 #b97e00}#row3>button>.ic{width:17px;height:17px}
+@media(max-width:380px){.cur{font-size:12px;padding-right:6px}.xp{font-size:11.5px;padding-left:6px}.row1{gap:5px}}
+/* кружки с числами: маленькие, сидят на углу и не закрывают значок */
+.bd,#row3 .bd,#tabs em,#mgb em{box-sizing:border-box;min-width:16px;height:16px;padding:0 3px;border:1.5px solid #fff;border-radius:8px;font:700 10px/13px Onest,sans-serif}
+#row3 .bd{top:-6px;right:-6px}#tabs em{top:2px;right:auto;left:calc(50% + 13px)}#mgb em{top:-5px;right:-5px;min-width:20px;height:18px;border-radius:9px;font-size:11px;line-height:15px}
+#evt em{box-sizing:border-box;top:-5px;right:-5px;min-width:20px;height:18px;border-width:1.5px;border-radius:9px;font-size:11px;line-height:15px}
 </style>
 </head>
 <body>
@@ -267,7 +281,11 @@ const Platform = (() => {
   const wait = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('timeout')), ms))]);
 
   /* ВКонтакте: параметр vk_app_id площадка сама дописывает в адрес игры */
-  const isV = /[?&]vk_app_id=\d/.test(location.search); P.vk = isV; if (isV && /[?&]vk_platform=mobile_(android|iphone|ipad)/.test(location.search)) document.documentElement.classList.add('vkm');
+  const isV = /[?&]vk_app_id=\d/.test(location.search); P.vk = isV; if (isV && /[?&]vk_platform=mobile_(android|iphone|ipad)/.test(location.search)) {
+    /* Кнопки ВК лежат поверх игры или в отдельной шапке над ней. Если шапка отдельная, окно игры заметно ниже экрана и место сверху не нужно */
+    let w = 0, h = 0; const fit = () => { if (innerWidth !== w) { w = innerWidth; h = 0; } h = Math.max(h, innerHeight); const a = screen.width, c = screen.height, full = w > h ? Math.min(a, c) : Math.max(a, c); document.documentElement.classList.toggle('vkm', full - h < 64); };
+    fit(); addEventListener('resize', fit); addEventListener('load', fit);
+  }
   const addJs = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(new Error('load')); }; document.head.append(e); });
   async function vkontakte() {
     P.name = 'vk'; P.lang = 'ru'; let b = self.vkBridge;
